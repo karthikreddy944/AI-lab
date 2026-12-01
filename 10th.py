@@ -1,34 +1,46 @@
 
+# FOL to CNF Conversion
 
-
-import re
-
-
-def remove_implication(expr):
-    expr = re.sub(r'(\w+\(.*?\))\s*->\s*(\w+\(.*?\))',
-                  r'(~\1 | \2)', expr)
+def eliminate_implication(expr):
+    if expr[0] == '->':
+        return ('OR', ('NOT', expr[1]), expr[2])
     return expr
 
 
-
-def remove_quantifier(expr):
-    expr = re.sub(r'Forall\s+\w+\s*', '', expr)
+def move_negation(expr):
+    if expr[0] == 'NOT' and expr[1][0] == 'NOT':
+        return expr[1][1]
     return expr
 
 
+def distribute(expr):
+    if expr[0] == 'OR':
+        a, b = expr[1], expr[2]
 
-def convert_to_cnf(expr):
-    print("Original Expression:", expr)
+        if isinstance(a, tuple) and a[0] == 'AND':
+            return ('AND',
+                    distribute(('OR', a[1], b)),
+                    distribute(('OR', a[2], b)))
 
-    expr = remove_implication(expr)
-    print("After removing implication:", expr)
+        if isinstance(b, tuple) and b[0] == 'AND':
+            return ('AND',
+                    distribute(('OR', a, b[1])),
+                    distribute(('OR', a, b[2])))
 
-    expr = remove_quantifier(expr)
-    print("After removing quantifier:", expr)
-
-    print("Final CNF:", expr)
+    return expr
 
 
-expression = "Forall x (P(x) -> Q(x))"
+def to_cnf(expr):
+    expr = eliminate_implication(expr)
+    expr = move_negation(expr)
+    expr = distribute(expr)
+    return expr
 
-convert_to_cnf(expression)
+
+# Example: P -> Q
+
+fol = ('->', 'P', 'Q')
+
+print("FOL:", fol)
+print("CNF:", to_cnf(fol))
+
