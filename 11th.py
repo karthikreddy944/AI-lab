@@ -11,13 +11,13 @@ def forward_chaining(query):
     new_facts = facts.copy()
 
     while True:
-        added = False
+        added = True
 
         for result, conditions in rules.items():
             for fact in new_facts:
                 for condition in conditions:
                     if fact.startswith(condition):
-                        name = fact[ len(condition) + 1 : -1]
+                        name = fact[ l(condition) + 1 : -1]
                         new_fact = result + "(" + name + ")"
 
                         if new_fact not in new_facts:
