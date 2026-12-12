@@ -1,4 +1,3 @@
-
 # Knowledge Base Creation
 facts = ["Human(Ram)", "Human(Ravi)"]
 
@@ -11,14 +10,15 @@ def forward_chaining(query):
     new_facts = facts.copy()
 
     while True:
-        added = True
+        added = False
 
         for result, conditions in rules.items():
-            for fact in new_facts:
+            for fact in list(new_facts):
                 for condition in conditions:
-                    if fact.startswith(condition):
-                        name = fact[ l(condition) + 1 : -1]
-                        new_fact = result + "(" + name + ")"
+                    prefix = condition + "("
+                    if fact.startswith(prefix) and fact.endswith(")"):
+                        name = fact[len(prefix):-1]
+                        new_fact = f"{result}({name})"
 
                         if new_fact not in new_facts:
                             new_facts.append(new_fact)
@@ -36,8 +36,7 @@ def forward_chaining(query):
 
 
 # Main Program
-print("Initial Facts:", facts)
-
-query = input("Enter your query: ")
-
-forward_chaining(query)
+if __name__ == "__main__":
+    print("Initial Facts:", facts)
+    query = input("Enter your query: ").strip()
+    forward_chaining(query)
